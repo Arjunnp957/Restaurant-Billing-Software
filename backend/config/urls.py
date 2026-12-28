@@ -5,6 +5,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from orders.views import OrderItemViewSet, OrderViewSet
 from tables.views import FloorViewSet, TableViewSet
 from menu.views import CategoryViewSet, MenuItemViewSet, TaxRateViewSet
+from billing.views import BillViewSet
 
 router = DefaultRouter()
 router.register("tax-rates", TaxRateViewSet)
@@ -14,6 +15,7 @@ router.register("floors", FloorViewSet)
 router.register("tables", TableViewSet)
 router.register("orders", OrderViewSet)
 router.register("order-items", OrderItemViewSet)
+router.register("bills", BillViewSet)
 
 urlpatterns = [
     path("admin/", admin.site.urls),

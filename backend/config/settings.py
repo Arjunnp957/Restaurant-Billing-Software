@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'menu',
     'tables',
     'orders',
+    'billing',
 ]
 
 MIDDLEWARE = [
@@ -152,3 +153,11 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {"ACCESS_TOKEN_LIFETIME": timedelta(hours=12)}
+
+
+RESTAURANT = {
+    "name": "Demo Restaurant",
+    "address": "1 Sample Street, Sample City",
+    "gstin": "DUMMY-GSTIN",
+    "sac": "9963",
+}

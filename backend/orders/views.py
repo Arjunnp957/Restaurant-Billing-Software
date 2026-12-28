@@ -35,7 +35,7 @@ class OrderViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
 
 class OrderItemViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     queryset = (
-        OrderItem.objects.filter(order__status="open",
+        OrderItem.objects.filter(order__status__in=["open","billed"],
                                  status__in=["pending", "preparing", "ready"])
         .select_related("menu_item", "order__table")
         .order_by("created_at")
@@ -52,6 +52,8 @@ class OrderItemViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             raise ValidationError({"status": "This change is not allowed."})
         if request.user.role not in allowed:
             raise PermissionDenied()
+        if new_status == "cancelled" and item.order.status != "open":
+            raise ValidationError({"status": "This order is already billed."})
         item.status = new_status
         item.save(update_fields=["status"])
         return Response(self.get_serializer(item).data)
