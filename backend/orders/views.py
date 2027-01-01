@@ -14,7 +14,7 @@ from .serializers import OrderItemSerializer, OrderSerializer
 TRANSITIONS = {
     ("pending", "preparing"): ["kitchen", "admin"],
     ("preparing", "ready"): ["kitchen", "admin"],
-    ("ready", "served"): ["waiter", "admin"],
+    ("ready", "served"): ["waiter", "cashier", "admin"],
     ("pending", "cancelled"): ["cashier", "admin"],
 }
 

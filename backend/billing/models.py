@@ -32,7 +32,7 @@ class Bill(models.Model):
 
 class BillItem(models.Model):
     bill = models.ForeignKey(Bill, on_delete=models.PROTECT, related_name="items")
-    name = models.CharField(max_length=150)
+    name = models.CharField(max_length=250)
     quantity = models.PositiveIntegerField()
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     tax_percentage = models.DecimalField(max_digits=5, decimal_places=2)

@@ -40,3 +40,10 @@ class OrderItem(models.Model):
         max_length=10, choices=KitchenStatus.choices, default=KitchenStatus.PENDING
     )
     created_at = models.DateTimeField(auto_now_add=True)
+    portion_name = models.CharField(max_length=10, blank=True)
+
+    @property
+    def display_name(self):
+        if self.portion_name:
+            return f"{self.menu_item.name} ({self.portion_name})"
+        return self.menu_item.name

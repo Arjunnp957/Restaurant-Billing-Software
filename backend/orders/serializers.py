@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from menu.models import MenuItem
+from menu.models import MenuItem, Portion
 from tables.models import Table
 
 from .models import Order, OrderItem
@@ -11,14 +11,25 @@ class OrderItemSerializer(serializers.ModelSerializer):
     menu_item = serializers.PrimaryKeyRelatedField(
         queryset=MenuItem.objects.filter(is_available=True, category__is_active=True)
     )
-    name = serializers.CharField(source="menu_item.name", read_only=True)
+    portion = serializers.PrimaryKeyRelatedField(
+        queryset=Portion.objects.all(), required=False, write_only=True
+    )
+    name = serializers.CharField(source="display_name", read_only=True)
     table = serializers.CharField(source="order.table.number", read_only=True)
 
     class Meta:
         model = OrderItem
-        fields = ["id", "order", "table", "menu_item", "name", "quantity",
+        fields = ["id", "order", "table", "menu_item", "portion", "name", "quantity",
                   "unit_price", "note", "status", "created_at"]
         read_only_fields = ["order", "unit_price", "status", "created_at"]
+
+    def validate(self, data):
+        item, portion = data["menu_item"], data.get("portion")
+        if portion and portion.menu_item_id != item.id:
+            raise serializers.ValidationError({"portion": "Wrong portion for this dish."})
+        if not portion and item.portions.exists():
+            raise serializers.ValidationError({"portion": "Select a portion."})
+        return data
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -50,5 +61,11 @@ class OrderSerializer(serializers.ModelSerializer):
         if order is None:
             order = Order.objects.create(**data)
         for item in items:
-            OrderItem.objects.create(order=order, unit_price=item["menu_item"].price, **item)
+            portion = item.pop("portion", None)
+            OrderItem.objects.create(
+                order=order,
+                unit_price=portion.price if portion else item["menu_item"].price,
+                portion_name=portion.name if portion else "",
+                **item,
+            )
         return order

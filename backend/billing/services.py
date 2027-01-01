@@ -35,7 +35,7 @@ def create_bill(order, user):
     # Combine repeated items into one line
     lines = defaultdict(int)
     for item in order.items.exclude(status="cancelled").select_related("menu_item__tax_rate"):
-        key = (item.menu_item.name, item.unit_price, item.menu_item.tax_rate.percentage)
+        key = (item.display_name, item.unit_price, item.menu_item.tax_rate.percentage)
         lines[key] += item.quantity
     if not lines:
         raise ValidationError({"order": "There is nothing to bill."})

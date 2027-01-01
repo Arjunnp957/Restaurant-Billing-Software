@@ -6,6 +6,8 @@ from orders.views import OrderItemViewSet, OrderViewSet
 from tables.views import FloorViewSet, TableViewSet
 from menu.views import CategoryViewSet, MenuItemViewSet, TaxRateViewSet
 from billing.views import BillViewSet
+from accounts.views import MeView
+from billing.views import BillViewSet, DailyReportView
 
 router = DefaultRouter()
 router.register("tax-rates", TaxRateViewSet)
@@ -22,4 +24,6 @@ urlpatterns = [
     path("api/token/", TokenObtainPairView.as_view()),
     path("api/token/refresh/", TokenRefreshView.as_view()),
     path("api/", include(router.urls)),
+    path("api/me/", MeView.as_view(),),
+    path("api/reports/daily/", DailyReportView.as_view()),
 ]
